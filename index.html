@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6WLA — Quadro de Planejamento Puxado</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Collaboration & Presentation Header -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <div class="brand-pill" title="Quadro 6WLA — Planejamento Puxado">
+        <span class="brand-logo">6WLA</span>
+        <span class="brand-divider"></span>
+        <span class="brand-tag">LOOKAHEAD</span>
+      </div>
+
+      <div class="board-title-group">
+        <input
+          type="text"
+          id="boardTitleInput"
+          class="board-title-input"
+          value="PLANEJAMENTO PUXADO — 6WLA"
+          aria-label="Título do quadro"
+          title="Clique para editar o título do quadro"
+        />
+        <input
+          type="text"
+          id="boardSubtitleInput"
+          class="board-subtitle-input"
+          value="Projeto Dispositivos 45 &amp; 46 • Alinhamento Semanal"
+          aria-label="Subtítulo ou projeto"
+          title="Clique para editar o subtítulo do projeto"
+        />
+      </div>
+
+      <div class="menu-dropdown-wrap">
+        <button class="icon-text-btn" id="btnBoardMenu" title="Arquivo, Modelos, PDF e Configurações">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Menu</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        <div class="dropdown-menu hidden" id="boardMenuDropdown">
+          <div class="dropdown-section-label">Modelos &amp; Quadro</div>
+          <button class="dropdown-item" id="menuLoadSample">
+            <span>📋 Carregar Exemplo Real (Fotos AB&amp;B / Vale)</span>
+          </button>
+          <button class="dropdown-item" id="menuBlankBoard">
+            <span>📄 Novo Quadro 6WLA em Branco</span>
+          </button>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-section-label">Salvar &amp; Exportar</div>
+          <button class="dropdown-item" id="menuSaveNow">
+            <span>💾 Salvar Alterações Agora (Ctrl+S)</span>
+          </button>
+          <button class="dropdown-item" id="menuExportJson">
+            <span>📦 Exportar Arquivo (.json)</span>
+          </button>
+          <button class="dropdown-item" id="menuImportJson">
+            <span>📂 Importar Arquivo (.json)</span>
+          </button>
+          <button class="dropdown-item" id="menuPrintBoard">
+            <span>🖨️ Gerar PDF / Imprimir (Paisagem • 1 sem/pág)</span>
+          </button>
+          <button class="dropdown-item" id="menuDownloadWeekPdf">
+            <span>📄 Baixar PDF da 1ª Semana (Histórico)</span>
+          </button>
+          <button class="dropdown-item" id="menuConstraintsReport">
+            <span>📊 Relatório de Restrições (PDF / Excel)</span>
+          </button>
+          <button class="dropdown-item" id="menuActivityLog">
+            <span>📜 Histórico de Alterações (Auditoria)</span>
+          </button>
+          <button class="dropdown-item" id="menuCloudShare">
+            <span>☁️ Compartilhar Link em Tempo Real (Nuvem)</span>
+          </button>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-section-label">Configurações</div>
+          <button class="dropdown-item" id="menuBoardSettings">
+            <span>⚙️ Empresas, Legendas e Opções</span>
+          </button>
+          <button class="dropdown-item" id="menuShortcuts">
+            <span>⌨️ Atalhos e Como Apresentar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="segmented-control" role="tablist" aria-label="Modo de visualização">
+        <button class="seg-btn active" id="viewAllWeeksBtn" data-view="all">6 Semanas</button>
+        <button class="seg-btn" id="viewSingleWeekBtn" data-view="single">1 Semana</button>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Buscar post-it, disciplina..."
+          aria-label="Filtrar post-its"
+        />
+        <button class="clear-search hidden" id="clearSearchBtn" title="Limpar filtro">✕</button>
+      </div>
+
+      <div class="quick-filter-pills" id="quickFilterPills">
+        <button class="filter-chip" id="filterConstraintsBtn" title="Destacar apenas restrições/bloqueios">
+          🚧 Restrições
+        </button>
+        <button class="filter-chip" id="filterDoneBtn" title="Destacar atividades concluídas">
+          ✅ Concluídos
+        </button>
+        <button class="filter-chip report-chip" id="btnOpenConstraintsReport" title="Abrir relatório completo, reprogramações e exportação de restrições">
+          📊 Relatório Restrições
+        </button>
+        <button class="filter-chip" id="btnOpenActivityLog" title="Ver quem realizou cada alteração no quadro">
+          📜 Histórico
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="company-avatars" id="companyAvatars" title="Equipes / Empresas participantes (clique para configurar)"></div>
+
+      <div class="history-btns">
+        <button class="icon-btn" id="btnUndo" title="Desfazer (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnRedo" title="Refazer (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 14l5-5-5-5" />
+            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+          </svg>
+        </button>
+      </div>
+
+      <button class="save-btn" id="btnSaveBoard" title="Salvar alterações do quadro (Ctrl+S)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+          <path d="M17 21v-8H7v8M7 3v5h8" />
+        </svg>
+        <span id="btnSaveLabel">Salvar</span>
+      </button>
+
+      <button class="secondary-btn" id="btnRollWeek" title="Arquivar Semana 1 e avançar o horizonte 6WLA em +1 semana">
+        <span>⏭️ Avançar Semana</span>
+      </button>
+
+      <button class="cloud-btn" id="btnCloudShare" title="Compartilhar link em tempo real na nuvem com outras equipes">
+        <span class="cloud-dot" id="cloudDot"></span>
+        <span id="cloudBtnLabel">Compartilhar Link</span>
+      </button>
+
+      <button class="primary-btn" id="btnPresentMode" title="Iniciar Modo Apresentação para reuniões online">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+        <span>Apresentar</span>
+      </button>
+
+      <button class="icon-btn active-toggle" id="btnToggleDrawer" title="Abrir/Fechar Painel Pull Plan (Marco &amp; Resumo)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M15 3v18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Presentation Mode Floating Bar (only visible during Presentation Mode) -->
+  <div class="present-bar hidden" id="presentBar">
+    <div class="present-badge">🔴 MODO APRESENTAÇÃO</div>
+    <div class="present-weeks-nav" id="presentWeeksNav"></div>
+    <button class="present-btn" id="btnLaserToggle" title="Ativar Ponteiro Laser para destacar itens na tela">
+      🔦 Laser: OFF
+    </button>
+    <button class="present-btn" id="btnPresentFit" title="Ver todas as 6 semanas">
+      🗺️ Visão 6WLA
+    </button>
+    <button class="present-btn exit" id="btnExitPresent">
+      ✕ Sair da Apresentação
+    </button>
+  </div>
+
+  <!-- Main Workspace Area -->
+  <div class="workspace" id="workspace">
+    <!-- Left Floating Miro Toolbar -->
+    <aside class="left-toolbar" id="leftToolbar" aria-label="Ferramentas do quadro">
+      <button class="tool-btn active" id="toolSelect" data-tool="select" title="Selecionar e Editar (V)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4l7 16 2.5-6.5L20 11 4 4z" />
+        </svg>
+      </button>
+
+      <button class="tool-btn" id="toolPan" data-tool="pan" title="Mover Quadro / Mão (H ou Espaço + Arrastar)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8" />
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.3 16a2 2 0 0 1 2.8-2.8L8 15" />
+        </svg>
+      </button>
+
+      <div class="tool-sep"></div>
+
+      <div class="sticky-palette-wrap">
+        <button class="tool-btn" id="toolSticky" data-tool="sticky" title="Adicionar Post-it (N) — clique ou arraste para uma célula">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l6-6V5a2 2 0 0 0-2-2z" />
+            <path d="M15 21v-6h6" />
+          </svg>
+        </button>
+        <div class="sticky-flyout hidden" id="stickyFlyout">
+          <div class="flyout-title">Arraste ou clique para carimbar</div>
+          <div class="flyout-colors" id="flyoutColors"></div>
+        </div>
+      </div>
+
+      <button class="tool-btn" id="toolConnect" data-tool="connect" title="Conectar Dependência / Hand-off entre Post-its (C)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="5" cy="18" r="2.5" />
+          <circle cx="19" cy="6" r="2.5" />
+          <path d="M7.5 16.5C12 14 12 10 16.5 7.5" />
+          <path d="M14 6h5v5" />
+        </svg>
+      </button>
+
+      <button class="tool-btn" id="toolAddDiscipline" title="Nova Disciplina / Frente de Trabalho">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="6" rx="1.5" />
+          <path d="M3 14h18M12 11v9M8 16h8" />
+        </svg>
+      </button>
+
+      <div class="tool-sep"></div>
+
+      <button class="tool-btn active-soft" id="btnToggleConnections" title="Mostrar/Ocultar Setas de Dependência">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 12h16M14 6l6 6-6 6" />
+        </svg>
+      </button>
+
+      <button class="tool-btn active-soft" id="btnTogglePullLanes" title="Mostrar/Ocultar Faixas Hand-offs e Restrições (Pull Plan)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke-dasharray="3 2" />
+        </svg>
+      </button>
+
+      <button class="tool-btn" id="btnToggleHandwriting" title="Alternar Fonte Post-it (Corporativa / Manuscrita)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4z" />
+          <path d="M13.5 6.5l4 4" />
+        </svg>
+      </button>
+
+      <button class="tool-btn" id="btnToggleStickyDisc" title="Exibir rótulos de Disciplina em todas as 6 semanas">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h5v12H4zM13 6h7M13 12h7M13 18h7" />
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Infinite Miro-Style Canvas Viewport -->
+    <main class="canvas-viewport" id="canvasViewport">
+      <div class="canvas-stage" id="canvasStage">
+        <!-- Board Wrapper -->
+        <div class="board-frame" id="boardFrame">
+          <!-- Top Pull Plan + Company Legend Header -->
+          <div class="board-top-strip" id="boardTopStrip">
+            <div class="legend-zone">
+              <div class="legend-header-row">
+                <span class="legend-caption">LEGENDA DE PENDÊNCIAS / STATUS (clique para filtrar, duplo clique para editar):</span>
+                <button class="mini-pill-btn" id="btnAddLegend" title="Adicionar nova categoria/cor">+ Categoria</button>
+              </div>
+              <div class="legend-notes" id="legendNotes"></div>
+            </div>
+
+            <div class="pull-plan-banner">
+              <div class="pull-arrow-bar">
+                <span class="pull-arrow-head">◀</span>
+                <span class="pull-arrow-text" id="pullBannerText" contenteditable="true" spellcheck="false">
+                  TRABALHE DE TRÁS PARA FRENTE A PARTIR DO MARCO (PULL PLANNING)
+                </span>
+              </div>
+              <div class="pull-banner-meta">
+                <span class="milestone-chip" id="bannerMilestoneChip">🎯 Marco: —</span>
+                <span class="stats-chip" id="bannerStatsChip">0 atividades</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6WLA Multi-Week Container -->
+          <div class="weeks-grid-row" id="weeksContainer"></div>
+        </div>
+
+        <!-- SVG Layer for Pull Plan Dependency Arrows -->
+        <svg class="connections-layer" id="connectionsLayer" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowHead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#4f46e5" />
+            </marker>
+            <marker id="arrowHeadActive" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+            </marker>
+          </defs>
+          <g id="connectionsGroup"></g>
+          <path id="tempConnectionPath" class="temp-conn-path hidden" d="" />
+        </svg>
+      </div>
+
+      <!-- Tool mode status toast -->
+      <div class="mode-banner hidden" id="modeBanner"></div>
+
+      <!-- Floating Contextual Toolbar for Selected Post-it -->
+      <div class="sticky-context-bar hidden" id="stickyContextBar">
+        <div class="ctx-colors" id="ctxColors"></div>
+        <div class="ctx-sep"></div>
+        <button class="ctx-btn" id="ctxToggleDone" title="Marcar / Desmarcar Concluído">✅</button>
+        <button class="ctx-btn" id="ctxToggleConstraint" title="Marcar / Desmarcar Restrição">🚧</button>
+        <button class="ctx-btn" id="ctxConstraintDetails" title="Preencher dados da Restrição / Reprogramar">📋</button>
+        <button class="ctx-btn" id="ctxConnect" title="Conectar Dependência a outro Post-it">🔗</button>
+        <button class="ctx-btn" id="ctxEditDetails" title="Editar detalhes, empresa e mover">✏️</button>
+        <button class="ctx-btn" id="ctxDuplicate" title="Duplicar Post-it (Ctrl+D)">📄</button>
+        <button class="ctx-btn danger" id="ctxDelete" title="Excluir Post-it (Del)">🗑️</button>
+      </div>
+
+      <!-- Laser Pointer Element -->
+      <div class="laser-dot hidden" id="laserDot"></div>
+
+      <!-- Bottom-Right Miro Zoom & Week Quick-Jump Controls -->
+      <div class="bottom-controls">
+        <div class="week-jump-bar" id="weekJumpBar" title="Centralizar rapidamente em uma semana"></div>
+        <div class="zoom-controls">
+          <button class="zoom-btn" id="btnFitBoard" title="Ajustar quadro inteiro na tela (Shift+1)">Ajustar</button>
+          <div class="zoom-sep"></div>
+          <button class="zoom-btn" id="btnZoomOut" title="Diminuir zoom (-)">−</button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button class="zoom-btn" id="btnZoomIn" title="Aumentar zoom (+)">+</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Collapsible Pull Plan Drawer ("THE MILESTONE" + Live Breakdown) -->
+    <aside class="right-drawer" id="rightDrawer">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <span class="star-icon">★</span>
+          <h2>O MARCO &amp; PULL PLAN</h2>
+        </div>
+        <button class="icon-btn" id="btnCloseDrawer" title="Recolher painel">✕</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <!-- Milestone Card (inspired by Miro Pull Plan Canvas) -->
+        <section class="drawer-card milestone-card">
+          <div class="card-label">MARCO PRINCIPAL (THE MILESTONE)</div>
+          <input type="text" id="milestoneTitleInput" class="drawer-input bold" placeholder="Ex: Conclusão Dispositivos 45 & 46" />
+
+          <div class="drawer-row-2">
+            <div>
+              <div class="card-label">DATA ALVO</div>
+              <input type="text" id="milestoneDateInput" class="drawer-input" placeholder="Ex: 15/01/2027" />
+            </div>
+            <div>
+              <div class="card-label">BUFFER (DIAS)</div>
+              <input type="number" id="milestoneBufferInput" class="drawer-input" min="0" value="3" />
+            </div>
+          </div>
+
+          <div class="card-label">CONDIÇÕES DE SATISFAÇÃO</div>
+          <textarea id="milestoneConditionsInput" class="drawer-textarea" rows="3" placeholder="O que precisa estar 100% pronto e validado entre as empresas?"></textarea>
+
+          <div class="math-check-box" id="mathCheckBox">
+            <div class="math-title">CHECAGEM PULL PLAN</div>
+            <div class="math-grid" id="mathGrid"></div>
+            <button class="secondary-btn drawer-report-btn" id="btnDrawerConstraintsReport" type="button">
+              <span>📊 Relatório &amp; Histórico de Restrições</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Summary by Company / Legend -->
+        <section class="drawer-card">
+          <div class="card-label">RESUMO POR EMPRESA / CATEGORIA</div>
+          <div class="breakdown-list" id="legendBreakdown"></div>
+        </section>
+
+        <!-- Summary by Discipline -->
+        <section class="drawer-card">
+          <div class="card-label">PROGRESSO POR DISCIPLINA</div>
+          <div class="breakdown-list" id="disciplineBreakdown"></div>
+        </section>
+
+        <!-- Dependencies / Connections List -->
+        <section class="drawer-card">
+          <div class="drawer-card-head">
+            <div class="card-label">DEPENDÊNCIAS &amp; HAND-OFFS (<span id="connCount">0</span>)</div>
+            <button class="mini-pill-btn" id="btnQuickConnect">+ Conectar</button>
+          </div>
+          <div class="connections-list" id="connectionsList"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Edit Post-it Details & Position -->
+  <div class="modal-backdrop hidden" id="noteModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="noteModalTitle">Editar Post-it</h3>
+        <button class="icon-btn" data-close-modal="noteModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Texto da Atividade / Pendência</label>
+        <textarea id="modalNoteText" class="modal-textarea" rows="3" placeholder="Descreva a entrega, pendência ou marco..."></textarea>
+
+        <div class="modal-grid-2">
+          <div>
+            <label class="field-label">Categoria / Empresa (Cor)</label>
+            <select id="modalNoteCategory" class="modal-select"></select>
+          </div>
+          <div>
+            <label class="field-label">Responsável / Equipe</label>
+            <input type="text" id="modalNoteOwner" class="modal-input" placeholder="Ex: AB&B / Vale / Elétrica" />
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div>
+            <label class="field-label">Status</label>
+            <select id="modalNoteStatus" class="modal-select">
+              <option value="planned">Planejado</option>
+              <option value="progress">Em Andamento</option>
+              <option value="done">Concluído ✅</option>
+              <option value="constraint">Restrição / Bloqueio 🚧</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Tipo de Marco</label>
+            <select id="modalNoteFlag" class="modal-select">
+              <option value="">Padrão</option>
+              <option value="INÍCIO">INÍCIO</option>
+              <option value="TÉRMINO">TÉRMINO</option>
+              <option value="ENTREGA">HAND-OFF / ENTREGA</option>
+              <option value="APROVAÇÃO">APROVAÇÃO</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row constraint-toggle-row">
+          <input type="checkbox" id="modalNoteIsConstraint" />
+          <span>🚧 Rastrear como Restrição (Mapeamento, Ação, Previsão e Reprogramação)</span>
+        </label>
+
+        <div class="constraint-fields-box hidden" id="constraintFieldsBox">
+          <div class="constraint-box-header">
+            <span>CONTROLE DA RESTRIÇÃO</span>
+            <span class="constraint-original-badge hidden" id="modalConstraintOriginalBadge"></span>
+          </div>
+
+          <div class="modal-grid-2">
+            <div>
+              <label class="field-label">Data de Mapeamento</label>
+              <input type="date" id="modalConstraintMappedDate" class="modal-input" />
+            </div>
+            <div>
+              <label class="field-label">Data Prev. Conclusão Atual</label>
+              <input type="date" id="modalConstraintDueDate" class="modal-input" />
+            </div>
+          </div>
+
+          <label class="field-label">Ação para Eliminação da Restrição</label>
+          <textarea id="modalConstraintAction" class="modal-textarea" rows="2" placeholder="Descreva a ação necessária para remover esta restrição..."></textarea>
+
+          <div class="reschedule-subbox">
+            <div class="subbox-title">🔄 Reprogramar Data de Conclusão</div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="field-label">Nova Data Prevista</label>
+                <input type="date" id="modalRescheduleNewDate" class="modal-input" />
+              </div>
+              <div>
+                <label class="field-label">Motivo da Reprogramação</label>
+                <input type="text" id="modalRescheduleReason" class="modal-input" placeholder="Ex: Atraso na aprovação / fornecedor" />
+              </div>
+            </div>
+            <button type="button" class="secondary-btn" id="btnAddReschedule">🔄 Registrar Reprogramação</button>
+          </div>
+
+          <div class="resolution-subbox">
+            <label class="checkbox-row">
+              <input type="checkbox" id="modalConstraintResolved" />
+              <span>✅ Restrição Eliminada / Concluída</span>
+            </label>
+            <div class="modal-grid-2 hidden" id="modalConstraintResolvedFields">
+              <div>
+                <label class="field-label">Data Real de Conclusão</label>
+                <input type="date" id="modalConstraintResolvedDate" class="modal-input" />
+              </div>
+              <div>
+                <label class="field-label">Obs. da Conclusão</label>
+                <input type="text" id="modalConstraintResolutionObs" class="modal-input" placeholder="Evidência / validação..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="constraint-history-wrap">
+            <div class="field-label">Histórico de Reprogramações (<span id="modalConstraintHistoryCount">0</span>)</div>
+            <div class="constraint-history-list" id="modalConstraintHistoryList"></div>
+          </div>
+        </div>
+
+        <div class="modal-section-title">Mover / Intercambiar Posição no Quadro</div>
+        <div class="modal-grid-3">
+          <div>
+            <label class="field-label">Semana</label>
+            <select id="modalNoteWeek" class="modal-select"></select>
+          </div>
+          <div>
+            <label class="field-label">Dia / Coluna</label>
+            <select id="modalNoteCol" class="modal-select"></select>
+          </div>
+          <div>
+            <label class="field-label">Disciplina / Faixa</label>
+            <select id="modalNoteDisc" class="modal-select"></select>
+          </div>
+        </div>
+
+        <label class="field-label">Observações / Critério de Aceite</label>
+        <textarea id="modalNoteObs" class="modal-textarea" rows="2" placeholder="Detalhes adicionais para a reunião..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="danger-btn" id="modalNoteDelete">Excluir</button>
+        <div class="modal-footer-right">
+          <button class="secondary-btn" data-close-modal="noteModal">Cancelar</button>
+          <button class="primary-btn" id="modalNoteSave">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Board Settings (Companies, Logos, Legends, Options) -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>Configurações do Quadro 6WLA &amp; Empresas</h3>
+        <button class="icon-btn" data-close-modal="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid-2">
+          <div>
+            <label class="field-label">Nome Principal nos Painéis (Ex: AB&amp;B ENGENHARIA)</label>
+            <input type="text" id="setCompanyMain" class="modal-input" />
+          </div>
+          <div>
+            <label class="field-label">Título dos Painéis Semanais</label>
+            <input type="text" id="setPanelTitle" class="modal-input" />
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div>
+            <label class="field-label">Logo Personalizada (opcional, imagem local)</label>
+            <div class="logo-upload-row">
+              <input type="file" id="setLogoUpload" accept="image/*" class="modal-input" />
+              <button class="secondary-btn" id="btnClearLogo" type="button">Usar Padrão</button>
+            </div>
+          </div>
+          <div class="toggles-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="setIncludeWeekends" />
+              <span>Incluir Sábado e Domingo nas semanas</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="setShowDiscAllWeeks" />
+              <span>Exibir coluna de Disciplina em todas as semanas</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-section-title">Empresas / Equipes Participantes (Cabeçalho)</div>
+        <div id="settingsCompaniesList" class="settings-list"></div>
+        <button class="mini-pill-btn" id="btnAddCompanyRow" type="button">+ Adicionar Empresa / Equipe</button>
+
+        <div class="modal-section-title">Legendas de Cores &amp; Pendências</div>
+        <div id="settingsLegendsList" class="settings-list"></div>
+        <button class="mini-pill-btn" id="btnAddLegendRow" type="button">+ Adicionar Categoria de Post-it</button>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-close-modal="settingsModal">Fechar</button>
+        <button class="primary-btn" id="btnSaveSettings">Aplicar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Shortcuts & Help -->
+  <div class="modal-backdrop hidden" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Como Usar &amp; Apresentar o 6WLA</h3>
+        <button class="icon-btn" data-close-modal="helpModal">✕</button>
+      </div>
+      <div class="modal-body help-body">
+        <ul class="help-list">
+          <li><strong>Editar qualquer item:</strong> Dê <em>duplo clique</em> em qualquer post-it, disciplina, data, número da semana ou título para editar direto no quadro.</li>
+          <li><strong>Arrastar e Intercambiar:</strong> Arraste qualquer post-it entre dias, semanas, disciplinas, coluna <code>CONCLUÍDO</code> ou faixas <code>HAND-OFFS</code> / <code>RESTRIÇÕES</code>.</li>
+          <li><strong>Reordenar Disciplinas:</strong> Arraste o ícone <code>⋮⋮</code> no card amarelo da disciplina (Semana 1) para trocar a ordem das frentes em todas as 6 semanas.</li>
+          <li><strong>Navegar no Quadro:</strong> Use <code>Roda do Mouse</code> para Zoom, <code>Espaço + Arrastar</code> (ou botão direito/meio) para mover o quadro, ou ative a ferramenta Mão (<code>H</code>).</li>
+          <li><strong>Salvar &amp; PDF:</strong> Use o botão <strong>Salvar</strong> (<code>Ctrl+S</code>) para gravar imediatamente ou <em>Menu → Gerar PDF / Imprimir</em> para exportar 1 semana por página em Paisagem.</li>
+          <li><strong>Dependências Pull Plan:</strong> Pressione <code>C</code> (ou clique em 🔗) e clique em dois post-its para criar uma seta de dependência entre eles.</li>
+          <li><strong>Reuniões Online:</strong> Clique em <strong>Apresentar</strong> para ocultar barras de edição, usar o <strong>Ponteiro Laser</strong> e navegar semana a semana (<code>Sem 49</code> a <code>Sem 02</code>).</li>
+          <li><strong>Compartilhar entre Empresas:</strong> Use <em>Menu → Exportar Snapshot (.json)</em> para enviar o quadro atualizado por Teams, e-mail ou WhatsApp.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-btn" data-close-modal="helpModal">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Constraints Report -->
+  <div class="modal-backdrop hidden" id="constraintsReportModal">
+    <div class="modal-card modal-report">
+      <div class="modal-header">
+        <div>
+          <h3>Relatório de Restrições — 6WLA</h3>
+          <div class="report-subtitle" id="reportSubtitle">Acompanhamento de mapeamento, ações, reprogramações e conclusões</div>
+        </div>
+        <div class="report-header-actions">
+          <button class="secondary-btn" id="btnExportConstraintsCsv" type="button">📊 Exportar Excel (CSV)</button>
+          <button class="primary-btn" id="btnExportConstraintsPdf" type="button">📄 Exportar Relatório PDF</button>
+          <button class="icon-btn" data-close-modal="constraintsReportModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body report-body">
+        <div class="report-kpis" id="reportKpis"></div>
+
+        <div class="report-toolbar">
+          <div class="segmented-control" id="reportFilterTabs">
+            <button class="seg-btn active" data-rfilter="all">Todas</button>
+            <button class="seg-btn" data-rfilter="open">Em Aberto</button>
+            <button class="seg-btn" data-rfilter="progress">Em Andamento</button>
+            <button class="seg-btn" data-rfilter="overdue">Atrasadas</button>
+            <button class="seg-btn" data-rfilter="reprogrammed">Reprogramadas</button>
+            <button class="seg-btn" data-rfilter="resolved">Eliminadas</button>
+          </div>
+          <input type="text" id="reportSearchInput" class="modal-input report-search" placeholder="Buscar por restrição, ação, responsável..." />
+        </div>
+
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Restrição / Origem</th>
+                <th>Mapeamento</th>
+                <th>Responsável</th>
+                <th>Ação de Eliminação</th>
+                <th>Prev. Conclusão</th>
+                <th>Status / Conclusão</th>
+                <th>Histórico de Reprogramações</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="report-footnote" id="reportFootnote">Inclui restrições ativas no quadro e restrições de semanas já avançadas.</span>
+        <button class="secondary-btn" data-close-modal="constraintsReportModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Reschedule Constraint -->
+  <div class="modal-backdrop hidden" id="rescheduleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔄 Reprogramar Conclusão da Restrição</h3>
+        <button class="icon-btn" data-close-modal="rescheduleModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="reschedule-note-preview" id="quickReschedulePreview"></div>
+        <div class="modal-grid-2">
+          <div>
+            <label class="field-label">Previsão Atual</label>
+            <input type="date" id="quickRescheduleCurrentDate" class="modal-input" disabled />
+          </div>
+          <div>
+            <label class="field-label">Nova Data Prevista</label>
+            <input type="date" id="quickRescheduleNewDate" class="modal-input" />
+          </div>
+        </div>
+        <label class="field-label">Motivo / Justificativa da Reprogramação</label>
+        <textarea id="quickRescheduleReason" class="modal-textarea" rows="2" placeholder="Descreva o motivo de não ter sido eliminada no prazo anterior..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-close-modal="rescheduleModal">Cancelar</button>
+        <button class="primary-btn" id="btnConfirmQuickReschedule">Confirmar Reprogramação</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cloud Real-Time Share & Sync -->
+  <div class="modal-backdrop hidden" id="cloudShareModal">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3>☁️ Compartilhar Quadro em Tempo Real (Nuvem)</h3>
+          <div class="report-subtitle" id="cloudModalStatusText">Modo Local — conecte um banco Firebase gratuito para editar por link ao vivo.</div>
+        </div>
+        <button class="icon-btn" data-close-modal="cloudShareModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cloud-status-banner offline" id="cloudStatusBanner">
+          <div id="cloudBannerMsg">Desconectado (as edições ficam apenas neste navegador)</div>
+          <div class="cloud-online-list" id="cloudOnlineUsersList"></div>
+        </div>
+
+        <div class="modal-section-title">1. Sua Identificação na Reunião</div>
+        <div class="modal-grid-3">
+          <div>
+            <label class="field-label">Seu Nome</label>
+            <input type="text" id="cloudUserName" class="modal-input" placeholder="Ex: Raimundo" />
+          </div>
+          <div>
+            <label class="field-label">Empresa / Equipe</label>
+            <input type="text" id="cloudUserCompany" class="modal-input" placeholder="Ex: AB&B ou VALE" />
+          </div>
+          <div>
+            <label class="field-label">Cor do Indicador</label>
+            <input type="color" id="cloudUserColor" class="modal-input" style="height:36px;padding:3px" value="#4262ff" />
+          </div>
+        </div>
+
+        <div class="modal-section-title">2. Sala &amp; Link Compartilhável</div>
+        <div class="modal-grid-2">
+          <div>
+            <label class="field-label">ID da Sala / Quadro</label>
+            <input type="text" id="cloudBoardIdInput" class="modal-input" placeholder="ex: dispositivos-45-46" />
+          </div>
+          <div>
+            <label class="field-label">Link Direto de Convite</label>
+            <div class="cloud-link-row">
+              <input type="text" id="cloudShareUrlInput" class="modal-input" readonly />
+              <button type="button" class="primary-btn" id="btnCopyShareLink">Copiar</button>
+            </div>
+          </div>
+        </div>
+        <div class="cloud-warn-box hidden" id="cloudFileProtocolWarn">
+          ⚠️ Você abriu o arquivo direto do computador (<code>file://</code>). Para enviar um link clicável pela internet para outras empresas, hospede esta pasta gratuitamente no <strong>Netlify Drop</strong> ou <strong>GitHub Pages</strong> (veja o passo a passo abaixo).
+        </div>
+
+        <div class="modal-section-title">3. Conexão Firebase Realtime Database</div>
+        <label class="field-label">Cole o firebaseConfig do seu projeto Firebase (ou apenas a URL <code>https://...-rtdb.firebaseio.com</code>)</label>
+        <textarea id="cloudConfigTextarea" class="modal-textarea" rows="4" placeholder='Ex: { "apiKey": "...", "databaseURL": "https://seu-projeto-default-rtdb.firebaseio.com", "projectId": "..." }'></textarea>
+
+        <div class="cloud-action-row">
+          <button type="button" class="primary-btn" id="btnCloudConnect">🔌 Conectar e Sincronizar</button>
+          <button type="button" class="secondary-btn" id="btnCloudPushCurrent">⬆️ Enviar Quadro Local para Nuvem</button>
+          <button type="button" class="danger-btn" id="btnCloudDisconnect">Desconectar</button>
+        </div>
+
+        <details class="cloud-guide-details">
+          <summary>📖 Passo a passo grátis (2 min): Como criar o banco no Firebase e publicar o link</summary>
+          <ol class="help-list" style="margin-top:8px">
+            <li><strong>Criar banco grátis no Firebase:</strong> Acesse <code>console.firebase.google.com</code> → Criar projeto → no menu lateral clique em <strong>Criação → Realtime Database → Criar banco de dados</strong> → inicie em <em>Modo de teste</em> (ou ajuste as regras de leitura/gravação).</li>
+            <li><strong>Copiar a configuração:</strong> Na engrenagem do projeto → <strong>Configurações do projeto → Seus apps → Web (&lt;/&gt;)</strong> → copie o bloco <code>firebaseConfig</code> (ou a URL do banco) e cole no campo acima, depois clique em <strong>Conectar e Sincronizar</strong>.</li>
+            <li><strong>Publicar o site de graça (link https://):</strong> Acesse <code>app.netlify.com/drop</code> e arraste a pasta inteira do projeto (<code>LOOKAHEAD MIRO</code>) para a tela — em segundos você ganha um link <code>https://...netlify.app</code>.</li>
+            <li><strong>Compartilhar com outras empresas:</strong> Abra o link publicado, clique em <strong>Compartilhar Link → Copiar</strong> e envie para as equipes (AB&amp;B, Vale, parceiros). Quem abrir o link já entra na mesma sala editando em tempo real!</li>
+          </ol>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <span class="report-footnote">Dica: Você também pode colar o <code>firebaseConfig</code> em <code>cloud-config.js</code> antes de publicar para ter um link curto sem parâmetros extras.</span>
+        <button class="secondary-btn" data-close-modal="cloudShareModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Activity Log (Auditoria de Alterações) -->
+  <div class="modal-backdrop hidden" id="activityLogModal">
+    <div class="modal-card modal-report">
+      <div class="modal-header">
+        <div>
+          <h3>📜 Histórico de Alterações (Auditoria)</h3>
+          <div class="report-subtitle">Registro cronológico de quem criou, editou, moveu, concluiu ou reprogramou cada item</div>
+        </div>
+        <div class="report-header-actions">
+          <button class="secondary-btn" id="btnExportActivityCsv" type="button">📊 Exportar CSV (Excel)</button>
+          <button class="icon-btn" data-close-modal="activityLogModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body report-body">
+        <div class="log-actor-bar">
+          <span class="field-label" style="margin:0;white-space:nowrap">Suas alterações serão registradas como:</span>
+          <input type="text" id="logActorName" class="modal-input" style="max-width:170px" placeholder="Seu Nome" />
+          <input type="text" id="logActorCompany" class="modal-input" style="max-width:160px" placeholder="Empresa (Ex: AB&B / VALE)" />
+          <button type="button" class="secondary-btn" id="btnSaveLogActor">Atualizar Nome</button>
+        </div>
+
+        <div class="report-toolbar">
+          <div class="segmented-control" id="logFilterTabs">
+            <button class="seg-btn active" data-lfilter="all">Todas</button>
+            <button class="seg-btn" data-lfilter="note">Post-its</button>
+            <button class="seg-btn" data-lfilter="move">Movimentações</button>
+            <button class="seg-btn" data-lfilter="constraint">Restrições</button>
+            <button class="seg-btn" data-lfilter="board">Disciplinas &amp; Quadro</button>
+          </div>
+          <input type="text" id="logSearchInput" class="modal-input report-search" placeholder="Filtrar por pessoa, empresa, ação..." />
+        </div>
+
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th style="width:135px">Data / Hora</th>
+                <th style="width:180px">Responsável (Autor)</th>
+                <th style="width:140px">Ação</th>
+                <th>Descrição da Alteração</th>
+              </tr>
+            </thead>
+            <tbody id="activityLogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="report-footnote" id="activityLogFootnote">Mantém até os últimos 500 registros salvos junto com o quadro.</span>
+        <button class="secondary-btn" data-close-modal="activityLogModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="data.js"></script>
+  <script src="pdf-export.js"></script>
+  <script src="cloud-config.js"></script>
+  <script src="cloud-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
